@@ -1,0 +1,43 @@
+close all;
+
+%Parameters
+mu     = 5;          %distance between modes
+sigma  = 1;        %proposal standard deviation
+nSteps = 10000;      %number of steps
+x0     = -5;         %start in left mode
+
+%Target density
+target = @(x) 0.5*normpdf(x,-mu,1) + 0.5*normpdf(x,mu,1);
+
+%Plotting
+x = linspace(-10,10,1000);
+y = target(x);
+
+figure;
+plot(x, y, 'k', 'LineWidth', 2);
+hold on;
+hPoint = plot(x0, target(x0), 'ro', 'MarkerSize', 8, 'MarkerFaceColor','r');
+xlabel('x');
+ylabel('p(x)');
+title('Metropolis–Hastings on a bimodal distribution');
+ylim([0 max(y)*1.1]);
+set(gca, 'FontSize', 14);
+
+%Animation
+for i = 1:nSteps
+    x_prop = x0 + sigma*randn;
+
+    %Acceptance probability
+    alpha = min(1, target(x_prop)/target(x0));
+
+    %Accept/reject
+    if rand < alpha
+        x0 = x_prop;
+    end
+
+    %Update point
+    set(hPoint, 'XData', x0, 'YData', target(x0));
+
+    drawnow;
+    pause(0.025);
+end
